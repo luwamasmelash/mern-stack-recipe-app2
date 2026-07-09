@@ -5,6 +5,7 @@ import { connectDB } from './config/db.js'
 import cors from 'cors'
 import authRoutes from './routes/auth.js'
 import recipeRoutes from './routes/recipes.js'
+import path from 'path'
 
 
 
@@ -19,6 +20,14 @@ app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/recipes', recipeRoutes)
 
+const __dirname = path.resolve();
+
+if(process.env.NODE_ENV === 'production') {
+    app.use(express.static(path.join(__dirname, '/frontend/dist')))
+    app.get('/{*splat}', (req, res) => {
+        res.sendFile(path.resolve(__dirname, 'frontend', 'dist', 'index.html'))
+    })
+}
 
 app.listen(PORT, () => {
     connectDB()
